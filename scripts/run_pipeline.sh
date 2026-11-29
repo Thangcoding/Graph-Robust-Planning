@@ -55,7 +55,11 @@ for ENV in $ENVS; do
       fi
 
       echo "================ run  | $ENV | $ALGO | sims $B | eps $E | p $P ================"
-      python experiments/run.py "${ARGS[@]}" --run-root "$RUN_ROOT" 2>&1 | tee "$LOG_DIR/${NAME}_run.log"
+      SEED_ARGS=()
+      if [ -n "${EVAL_SEEDS:-}" ]; then
+        SEED_ARGS=(--seeds "$EVAL_SEEDS")
+      fi
+      python experiments/run.py "${ARGS[@]}" "${SEED_ARGS[@]}" --run-root "$RUN_ROOT" 2>&1 | tee "$LOG_DIR/${NAME}_run.log"
       done
      done
     done 

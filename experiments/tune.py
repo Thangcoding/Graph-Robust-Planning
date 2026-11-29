@@ -155,12 +155,15 @@ def search_once(job: dict) -> list[dict]:
 
 
 def evaluate(env: str, algo: str, configs: dict[int, dict], seeds: list[int], round_name: str,
-             workers: int, truth: dict) -> pd.DataFrame:
+             workers: int, truth: dict, states_by_config: dict[int, list[int]] | None = None) -> pd.DataFrame:
     """One search per config, nominal theta, scored state and seed, in parallel."""
+    if states_by_config is None:
+        states = scored_states(truth)
+        states_by_config = dict.fromkeys(configs, states)
     jobs = [{"env": env, "algo": algo, "round": round_name, "config_id": config_id, "config": config,
              "theta_plan": theta, "state": state, "seed": seed}
             for config_id, config in configs.items() for theta in THETAS[env]
-            for state in scored_states(truth) for seed in seeds]
+            for state in states_by_config[config_id] for seed in seeds]
     print(f"[{round_name}] {len(configs)} configs, {len(jobs)} searches", flush=True)
 
     rows = []
@@ -178,6 +181,7 @@ def summarize(searches: pd.DataFrame) -> pd.DataFrame:
     """One row per config. The mean regret is computed on each (theta_plan, theta_exec) pair, then averaged over the
     pairs, so every pair weighs the same. The standard error is over the per-seed values of that average."""
     pairs = ["theta_plan", "theta_exec"]
+    searches = searches.sort_values(["config_id", *pairs, "seed", "state"])
     per_pair = searches.groupby(["config_id", *pairs]).regret_true.mean()
     per_seed = searches.groupby(["config_id", "seed", *pairs]).regret_true.mean().groupby(["config_id", "seed"]).mean()
     scores = pd.DataFrame({"mean_regret": per_pair.groupby("config_id").mean(),
@@ -236,8 +240,10 @@ def save(env: str, algo: str, sims: int, searches: pd.DataFrame, results: pd.Dat
 
     summary = {"env": env, "algo": algo, "num_simulations": sims, "thetas_plan": THETAS[env],
                "thetas_exec": EXEC_THETAS[env], "top": top_configs(results)}
-    with open(os.path.join(out_dir, "top3.json"), "w") as f:
+    temporary = os.path.join(out_dir, "top3.json.tmp")
+    with open(temporary, "w") as f:
         json.dump(summary, f, indent=2)
+    os.replace(temporary, os.path.join(out_dir, "top3.json"))
     return out_dir
 
 

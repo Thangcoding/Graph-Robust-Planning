@@ -111,13 +111,14 @@ def run_episode(job: dict) -> dict:
     }
 
 
-def run_all(env: str, algo: str, configs: list[dict], workers: int, truth: dict) -> pd.DataFrame:
+def run_all(env: str, algo: str, configs: list[dict], workers: int, truth: dict,
+            seeds: list[int] = SEEDS) -> pd.DataFrame:
     jobs = [{"env": env, "algo": algo, "config_id": c["config_id"], "config": c["params"],
              "theta_plan": theta_plan, "theta_exec": theta_exec, "seed": seed, "episode": episode}
             for c in configs for theta_plan in PLAN_THETAS[env] for theta_exec in EXEC_THETAS[env]
-            for seed in SEEDS for episode in range(EPISODES)]
+            for seed in seeds for episode in range(EPISODES)]
     print(f"{len(configs)} configs x {len(PLAN_THETAS[env])} theta_plan x {len(EXEC_THETAS[env])} theta_exec "
-          f"x {len(SEEDS)} seeds x {EPISODES} episodes = {len(jobs)} episodes", flush=True)
+          f"x {len(seeds)} seeds x {EPISODES} episodes = {len(jobs)} episodes", flush=True)
 
     rows, start = [], time.time()
     with Pool(workers, initializer=init_worker, initargs=(truth,)) as pool:
@@ -151,17 +152,20 @@ def main() -> None:
     parser.add_argument("--algo", required=True, choices=sorted(tune.PLANNERS))
     parser.add_argument("--sims", type=int, default=100, help="simulations per search (must have been tuned)")
     parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--seeds", type=int, default=len(SEEDS), help="number of evaluation seeds")
     parser.add_argument("--eps", type=float, default=None, help="run the config tuned with this fixed eps")
     parser.add_argument("--power", type=float, help="load the config tuned with this fixed p")
     parser.add_argument("--tune-root", default=tune.OUT)
     parser.add_argument("--run-root", default=OUT)
     tune.add_theta_args(parser)
     args = parser.parse_args()
+    if args.seeds < 1:
+        parser.error("--seeds must be positive")
     tune.apply_theta_args(args)
 
     configs = load_best_configs(args.env, args.algo, args.sims, args.eps, args.power, args.tune_root)
     truth = solve_models(args.env, configs)
-    episodes = run_all(args.env, args.algo, configs, args.workers, truth)
+    episodes = run_all(args.env, args.algo, configs, args.workers, truth, list(range(args.seeds)))
     summary = summarize(episodes)
 
     out_dir = tune.result_dir(args.run_root, args.algo, args.env, args.sims, args.eps, args.power)
