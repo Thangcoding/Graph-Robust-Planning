@@ -82,7 +82,8 @@ def is_frozen_lake_substitute(rows, algo, theta_plan, theta_exec, sims):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workers", type=int, default=len(os.sched_getaffinity(0)))
+    workers = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+    parser.add_argument("--workers", type=int, default=workers)
     parser.add_argument("--envs", nargs="+", choices=PLAN, default=["gambler", "frozen_lake"])
     parser.add_argument("--algos", nargs="+", choices=tune.PLANNERS, default=list(tune.PLANNERS))
     parser.add_argument("--sims", nargs="+", type=int, choices=[2**i for i in range(4, 12)],
@@ -140,8 +141,18 @@ def main():
                                 LOG_DIR=str(ROOT / "experiments/logs/main_comparison" / env / pair.parent.name / pair.name),
                                 PATH=f"{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}",
                             )
-                            subprocess.run(["bash", "scripts/run_pipeline.sh"], cwd=ROOT,
-                                           env={**os.environ, **settings}, check=True)
+                            if os.name == "nt":
+                                command = [sys.executable, "-u"]
+                                flags = ["--env", env, "--algo", algo, "--sims", str(sims),
+                                         "--workers", str(args.workers), "--theta-plan", str(theta_plan),
+                                         "--theta-exec", str(theta_exec), "--tune-root", settings["TUNE_ROOT"]]
+                                if not settings["SKIP_TUNE"]:
+                                    subprocess.run([*command, "experiments/tune.py", *flags], cwd=ROOT, check=True)
+                                subprocess.run([*command, "experiments/run.py", *flags, "--seeds", str(seeds),
+                                                "--run-root", settings["RUN_ROOT"]], cwd=ROOT, check=True)
+                            else:
+                                subprocess.run(["bash", "scripts/run_pipeline.sh"], cwd=ROOT,
+                                               env={**os.environ, **settings}, check=True)
                             cached[theta_exec] = pd.read_csv(summary)
                         rows = cached[theta_exec]
                         if theta_exec not in substitutes and not valid_summary(
