@@ -13,7 +13,7 @@ else
 fi
 
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONUNBUFFERED=1
-workers="${WORKERS:-}"
+workers="${WORKERS:-}"    
 if [[ -z "$workers" ]]; then
     workers=$("${python_cmd[@]}" -c 'import os; print(getattr(os, "process_cpu_count", os.cpu_count)() or 1)')
 fi

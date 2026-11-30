@@ -13,6 +13,7 @@ import tune
 
 PLAN = {"gambler": (0.2, 0.4, 0.6, 0.8), "frozen_lake": (0.2, 0.3, 0.4, 0.5)}
 PLAN["cliffwalking"] = PLAN["frozen_lake"]
+PLAN["american_option"] = tuple(tune.THETAS["american_option"])
 EXEC = tuple(i / 10 for i in range(1, 9))
 ROOT = Path(tune.ROOT)
 NON_ROBUST = {"uct", "stochastic-power-uct", "gs-power-uct", "gsf-power-uct"}
@@ -108,9 +109,13 @@ def main():
                     pairs = {theta: output / env / f"plan{theta_plan:g}" / f"exec{theta:g}" for theta in EXEC}
                     summaries = {theta: Path(tune.result_dir(pair / "run", algo, env, sims)) / "summary.csv"
                                  for theta, pair in pairs.items()}
-                    shared = sims > 128 and env != "cliffwalking"
+                    shared = env == "american_option" or (sims > 128 and env != "cliffwalking")
                     seeds = 50 if shared else 100
-                    cached = {theta: pd.read_csv(path) for theta, path in summaries.items() if path.is_file()}
+                    cached = {
+                        theta: pd.read_csv(path) for theta, path in summaries.items()
+                        if path.is_file()
+                        and (env != "american_option" or path.with_name("episodes.csv").is_file())
+                    }
                     substitutes = {
                         theta for theta, rows in cached.items()
                         if args.use_frozen_lake_substitutes and env == "frozen_lake"
