@@ -21,9 +21,10 @@ if [[ -z "$workers" ]]; then
 fi
 
 output="${OUT:-experiments/results/main_comparision/per_theta_pair}"
+run_name="${RUN_NAME:-frozen_lake_remaining}"
 mkdir -p "$output"
-printf 'Frozen Lake N=1024,2048 | 50 seeds for new evaluations | %s workers\n' "$workers"
+printf 'Frozen Lake | 50 seeds for new evaluations | %s workers\n' "$workers"
 "${python_cmd[@]}" -u experiments/main_comparison.py \
     --envs frozen_lake --sims 1024 2048 --workers "$workers" \
-    --out "$output" --summary-out "$output/mean_reward_frozen_lake_remaining.csv" \
-    --use-frozen-lake-substitutes 2>&1 | tee -a "$output/frozen_lake_remaining.log"
+    --out "$output" --summary-out "$output/mean_reward_${run_name}.csv" \
+    --use-frozen-lake-substitutes "$@" 2>&1 | tee -a "$output/$run_name.log"
