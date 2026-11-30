@@ -21,10 +21,11 @@ if [[ -z "$workers" ]]; then
 fi
 
 output="${OUT:-experiments/results/main_comparision/per_theta_pair}"
+run_name="${RUN_NAME:-american_option_remaining}"
 mkdir -p "$output"
 printf 'American Option | 50 seeds | %s workers\n' "$workers"
 "${python_cmd[@]}" -u experiments/main_comparison.py \
     --envs american_option --sims 512 1024 2048 --workers "$workers" \
     --algos gs-power-uct gsf-power-uct robust-uct gsf-robust-uct-plus stochastic-power-uct uct \
-    --out "$output" --summary-out "$output/mean_reward_american_option_remaining.csv" \
-    "$@" 2>&1 | tee -a "$output/american_option_remaining.log"
+    --out "$output" --summary-out "$output/mean_reward_${run_name}.csv" \
+    "$@" 2>&1 | tee -a "$output/$run_name.log"
