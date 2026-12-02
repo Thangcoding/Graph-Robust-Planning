@@ -12,3 +12,4 @@ experiments/results/**/episodes.csv
 experiments/logs/
 experiments/*.out
 log/
+experiments/results/
