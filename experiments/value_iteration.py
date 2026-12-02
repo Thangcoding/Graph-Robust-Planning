@@ -47,15 +47,23 @@ def solve(env, gamma: float, eps: float, tol: float = 1e-10, max_iter: int = 100
             rewards = np.array([env.reward(s, a, n) if hasattr(env, "reward") else float(is_goal(env, n))
                                 for n in nexts])
             alive = np.array([not is_terminal(env, n) for n in nexts])
-            model[s, a] = (probs, nexts, alive, mean_under(rewards, probs, eps))
+            if eps > 0 and hasattr(env, "outcomes"):
+                # Several demand outcomes can lead to the same state with different rewards.
+                reward_probs, _, outcome_rewards = zip(*env.outcomes(s, a))
+                immediate_reward = mean_under(np.asarray(outcome_rewards), np.asarray(reward_probs), eps)
+            else:
+                immediate_reward = mean_under(rewards, probs, eps)
+            model[s, a] = (probs, nexts, alive, immediate_reward)
 
+    active_states = sorted({s for s, _ in model})
     V = np.zeros(env.num_states)
     for _ in range(max_iter):
         Q = {sa: reward + gamma * mean_under(V[nexts] * alive, probs, eps)
              for sa, (probs, nexts, alive, reward) in model.items()}
         V_new = np.zeros(env.num_states)
+        V_new[active_states] = -np.inf
         for (s, _), q in Q.items():
-            V_new[s] = max(V_new[s], q)   # values are >= 0, terminal states stay 0
+            V_new[s] = max(V_new[s], q)
         converged = np.max(np.abs(V_new - V)) < tol
         V = V_new
         if converged:

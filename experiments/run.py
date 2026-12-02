@@ -146,11 +146,21 @@ def summarize(episodes: pd.DataFrame) -> pd.DataFrame:
     return params.join(means).join(errors).reset_index()
 
 
+def save_tables(out_dir, episodes, summary):
+    os.makedirs(out_dir, exist_ok=True)
+    for filename, data in (("episodes.csv", episodes), ("summary.csv", summary)):
+        target = os.path.join(out_dir, filename)
+        temporary = target + ".tmp"
+        data.to_csv(temporary, index=False)
+        os.replace(temporary, target)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--env", required=True, choices=sorted(tune.ENVS))
     parser.add_argument("--algo", required=True, choices=sorted(tune.PLANNERS))
     parser.add_argument("--sims", type=int, default=100, help="simulations per search (must have been tuned)")
+    parser.add_argument("--tune-sims", type=int, help="reuse parameters tuned at this simulation budget")
     parser.add_argument("--workers", type=int, default=os.cpu_count())
     parser.add_argument("--seeds", type=int, default=len(SEEDS), help="number of evaluation seeds")
     parser.add_argument("--eps", type=float, default=None, help="run the config tuned with this fixed eps")
@@ -161,17 +171,24 @@ def main() -> None:
     args = parser.parse_args()
     if args.seeds < 1:
         parser.error("--seeds must be positive")
+    if args.tune_sims is not None and args.tune_sims < 1:
+        parser.error("--tune-sims must be positive")
     tune.apply_theta_args(args)
 
-    configs = load_best_configs(args.env, args.algo, args.sims, args.eps, args.power, args.tune_root)
+    tuning_budget = args.tune_sims if args.tune_sims is not None else args.sims
+    configs = load_best_configs(args.env, args.algo, tuning_budget, args.eps, args.power, args.tune_root)
+    if tuning_budget != args.sims:
+        for config in configs:
+            config["params"]["num_simulations"] = args.sims
     truth = solve_models(args.env, configs)
     episodes = run_all(args.env, args.algo, configs, args.workers, truth, list(range(args.seeds)))
     summary = summarize(episodes)
+    if tuning_budget != args.sims:
+        episodes["tuning_num_simulations"] = tuning_budget
+        summary["tuning_num_simulations"] = tuning_budget
 
     out_dir = tune.result_dir(args.run_root, args.algo, args.env, args.sims, args.eps, args.power)
-    os.makedirs(out_dir, exist_ok=True)
-    episodes.to_csv(os.path.join(out_dir, "episodes.csv"), index=False)
-    summary.to_csv(os.path.join(out_dir, "summary.csv"), index=False)
+    save_tables(out_dir, episodes, summary)
 
     for theta_plan, rows in summary.groupby("theta_plan"):
         table = rows.pivot(index="config_id", columns="theta_exec", values="success_rate").round(3)

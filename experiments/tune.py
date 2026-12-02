@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from src.algorithms import PLANNERS, make_planner  # noqa: E402
-from src.envs import AmericanOption, CliffWalking, FrozenLake, Gambler  # noqa: E402
+from src.envs import AmericanOption, CliffWalking, FrozenLake, Gambler, Inventory  # noqa: E402
 from value_iteration import solve  # noqa: E402
 
 OUT = os.path.join(ROOT, "experiments", "tune_config")
@@ -36,15 +36,18 @@ def result_dir(root: str, algo: str, env: str, sims: int, eps: float | None = No
 
 # env name -> (class, name of its model parameter theta)
 ENVS = {"gambler": (Gambler, "p_h"), "frozen_lake": (FrozenLake, "slip_rate"),
-        "cliffwalking": (CliffWalking, "slip_rate"), "american_option": (AmericanOption, "p_up")}
+        "cliffwalking": (CliffWalking, "slip_rate"), "american_option": (AmericanOption, "p_up"),
+        "inventory": (Inventory, "lam")}
 # nominal models the planners plan on, and the real envs their actions are scored in (run.py uses the same ones)
 THETAS = {"gambler": [0.4, 0.6, 0.8], "frozen_lake": [0.1, 0.2, 0.3, 0.4],
-          "cliffwalking": [0.1, 0.2, 0.3, 0.4], "american_option": [0.2, 0.4, 0.6, 0.8]}
+          "cliffwalking": [0.1, 0.2, 0.3, 0.4], "american_option": [0.2, 0.4, 0.6, 0.8],
+          "inventory": [10.0, 8.0, 12.0]}
 EXEC_THETAS = {
     "gambler": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
     "frozen_lake": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
     "cliffwalking": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
     "american_option": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+    "inventory": [float(n) for n in range(6, 15)],
 }
 
 # values tried for the hyper-parameters a planner has; the others are not searched
@@ -122,6 +125,7 @@ def solve_models(env: str) -> dict:
 
 
 def init_worker(truth: dict) -> None:
+    TRUTH.clear()
     TRUTH.update(truth)
 
 

@@ -1,5 +1,3 @@
-"""Run per-pair comparisons, sharing tuning searches at larger simulation budgets."""
-
 import argparse
 import json
 import os
@@ -13,8 +11,11 @@ import tune
 
 PLAN = {"gambler": (0.2, 0.4, 0.6, 0.8), "frozen_lake": (0.2, 0.3, 0.4, 0.5)}
 PLAN["cliffwalking"] = PLAN["frozen_lake"]
-PLAN["american_option"] = tuple(tune.THETAS["american_option"])
+# American Option main-comparison plan models for the current retune.
+PLAN["american_option"] = (0.1, 0.3, 0.5)
+PLAN["inventory"] = tuple(tune.THETAS["inventory"])
 EXEC = tuple(i / 10 for i in range(1, 9))
+INVENTORY_EXEC = tuple(tune.EXEC_THETAS["inventory"])
 ROOT = Path(tune.ROOT)
 NON_ROBUST = {"uct", "stochastic-power-uct", "gs-power-uct", "gsf-power-uct"}
 
@@ -48,7 +49,6 @@ def tune_pairs(env, algo, sims, theta_plan, pairs, workers):
         tune.EXEC_THETAS[env] = [theta]
         tune.save(env, algo, sims, pd.concat([rows, refined]), results, out=pair / "tune")
 
-
 def has_tuned(pair, env, algo, sims, theta_plan, theta_exec):
     path = Path(tune.result_dir(pair / "tune", algo, env, sims)) / "top3.json"
     try:
@@ -59,13 +59,11 @@ def has_tuned(pair, env, algo, sims, theta_plan, theta_exec):
     except (OSError, ValueError, KeyError):
         return False
 
-
 def valid_summary(rows, algo, theta_plan, theta_exec, sims, seeds):
     return (len(rows) == 1 and rows.theta_plan.iat[0] == theta_plan
             and rows.theta_exec.iat[0] == theta_exec and rows.num_simulations.iat[0] == sims
             and rows.config_id.iat[0] == algo and rows.n_seeds.iat[0] == seeds
             and pd.notna(rows.mean_reward.iat[0]))
-
 
 def is_frozen_lake_substitute(rows, algo, theta_plan, theta_exec, sims):
     if algo not in NON_ROBUST or "comparison_num_simulations" not in rows.columns:
@@ -86,6 +84,7 @@ def main():
     workers = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
     parser.add_argument("--workers", type=int, default=workers)
     parser.add_argument("--envs", nargs="+", choices=PLAN, default=["gambler", "frozen_lake"])
+    parser.add_argument("--plans", nargs="+", type=float, help="run only these planning parameters")
     parser.add_argument("--algos", nargs="+", choices=tune.PLANNERS, default=list(tune.PLANNERS))
     parser.add_argument("--sims", nargs="+", type=int, choices=[2**i for i in range(4, 12)],
                         default=[2**i for i in range(4, 12)])
@@ -94,6 +93,8 @@ def main():
     parser.add_argument("--use-frozen-lake-substitutes", action="store_true",
                         help="use the imported 1000/2000-simulation non-robust Frozen Lake results")
     args = parser.parse_args()
+    if args.plans and any(set(args.plans) - set(PLAN[env]) for env in args.envs):
+        parser.error("--plans must be valid for every selected environment")
     output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)
     summary_out = args.summary_out or output / "mean_reward.csv"
@@ -101,15 +102,16 @@ def main():
     averages = []
     for sims in args.sims:
         for env in args.envs:
-            plans = PLAN[env]
+            plans = args.plans or PLAN[env]
+            executions = INVENTORY_EXEC if env == "inventory" else EXEC
             for algo in args.algos:
                 rewards = []
                 n_substitutes = 0
                 for theta_plan in plans:
-                    pairs = {theta: output / env / f"plan{theta_plan:g}" / f"exec{theta:g}" for theta in EXEC}
+                    pairs = {theta: output / env / f"plan{theta_plan:g}" / f"exec{theta:g}" for theta in executions}
                     summaries = {theta: Path(tune.result_dir(pair / "run", algo, env, sims)) / "summary.csv"
                                  for theta, pair in pairs.items()}
-                    shared = env == "american_option" or (sims > 128 and env != "cliffwalking")
+                    shared = env in {"american_option", "inventory"} or (sims > 128 and env != "cliffwalking")
                     seeds = 50 if shared else 100
                     cached = {
                         theta: pd.read_csv(path) for theta, path in summaries.items()
