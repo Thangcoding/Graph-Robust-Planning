@@ -103,7 +103,6 @@ class RobustUCT(BasePlanner):
                 total = sum(act.T for act in tried)
                 node.V = sum(act.T / total * act.Q ** self.config.p for act in tried) ** (1 / self.config.p)
 
-
     def simulation(self, env : gym.Env) -> None: 
         node = self.root 
         path : list[PathStep] = []
@@ -159,7 +158,6 @@ def compute_robust_reward(reward_samples: list[float],
         mean = np.mean(rewards)
         std = np.std(rewards) if n > 1 else 0.0
         return mean - math.sqrt(epsilon) * std
-
 
 def compute_robust_reward_counts(reward_counts: dict[float, int],
                                  uncertainty_budget: float = 2.0,
