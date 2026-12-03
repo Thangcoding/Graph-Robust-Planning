@@ -56,7 +56,6 @@ class BasePlanner(ABC):
         self.nodes.append(node)
         return node
 
-
     @abstractmethod
     def lookup_key(self, parent: Node, a: int, s_next):
         ''' Key to verity tree or graph ''' 

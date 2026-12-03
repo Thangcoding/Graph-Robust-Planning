@@ -12,10 +12,12 @@ OUTPUT = Path(__file__).resolve().parent
 RESULTS = OUTPUT.parents[1]
 sys.path.insert(0, str(RESULTS.parent))
 
-from plot_styles import PLANNER_STYLES as STYLES
+from plot_styles import PLANNER_STYLES
 from tune import result_dir
 
 PLANS = (0.1, 0.2, 0.3, 0.4)
+STYLES = {algo: style for algo, style in PLANNER_STYLES.items()
+          if algo not in {"gs-robust-uct", "gsf-robust-uct"}}
 EXECUTIONS = tuple(i / 10 for i in range(1, 9))
 SEEDS = {(seed, episode) for seed in range(50) for episode in (0, 1)}
 
@@ -55,7 +57,7 @@ def main():
     if args.require_complete and any(n < len(STYLES) for n in counts.values()):
         return 2
 
-    fig, axes = plt.subplots(1, 4, figsize=(16, 4.4), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 4, figsize=(18, 5.5), sharex=True, sharey=True)
     for ax, plan in zip(axes, PLANS, strict=True):
         for algo, (_, color, marker, linestyle) in STYLES.items():
             rewards = curves[plan][algo]
@@ -66,19 +68,20 @@ def main():
         title = rf"$\theta_{{\mathrm{{plan}}}} = {plan:g}$"
         if counts[plan] < len(STYLES):
             title += f" · {counts[plan]}/{len(STYLES)} algorithms"
-        ax.set_title(title)
+        ax.set_title(title, fontsize=16, pad=9)
         ax.set_xticks(EXECUTIONS)
+        ax.tick_params(axis="both", labelsize=13)
         ax.grid(axis="y", alpha=0.25)
         ax.spines[["top", "right"]].set_visible(False)
-    fig.subplots_adjust(left=.065, right=.985, top=.82, bottom=.29, wspace=.12)
-    fig.suptitle(f"American Option N = {args.sims}", fontsize=17)
-    fig.supxlabel(r"$\theta_{\mathrm{exec}}$", y=.19, fontsize=12)
-    fig.supylabel("Mean reward", x=.015)
+    fig.subplots_adjust(left=.07, right=.985, top=.78, bottom=.29, wspace=.15)
+    fig.suptitle(f"American Option N = {args.sims}", fontsize=24, y=.965)
+    fig.supxlabel(r"$\theta_{\mathrm{exec}}$", y=.175, fontsize=16)
+    fig.supylabel("Mean reward", x=.016, fontsize=16)
     handles = [Line2D([], [], label=label, color=color, marker=marker,
                       linestyle=linestyle, markersize=4)
                for label, color, marker, linestyle in STYLES.values()]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(.5, .006),
-               ncol=3, frameon=False, fontsize=8)
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(.5, .02),
+               ncol=3, frameon=False, fontsize=12)
     target = OUTPUT / f"exp7_american_option_4_plans_sims{args.sims}.png"
     temporary = target.with_suffix(".tmp.png")
     fig.savefig(temporary, dpi=200)
