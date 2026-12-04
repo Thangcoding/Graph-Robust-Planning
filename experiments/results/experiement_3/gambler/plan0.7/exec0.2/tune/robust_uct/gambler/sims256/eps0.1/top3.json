@@ -1,0 +1,70 @@
+{
+  "env": "gambler",
+  "algo": "robust-uct",
+  "num_simulations": 256,
+  "theta_plan": 0.7,
+  "theta_exec": 0.2,
+  "score": "robust regret at the root",
+  "states": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "top": [
+    {
+      "rank": 1,
+      "params": {
+        "num_simulations": 256,
+        "exploration_const": 1.0,
+        "p": 16.0,
+        "uncertainty_budget": 0.1,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited",
+        "uncertainty_type": "tv"
+      },
+      "mean_regret": 0.014059553189023532,
+      "regret_se": 0.0008774048347710295,
+      "n_searches": 105
+    },
+    {
+      "rank": 2,
+      "params": {
+        "num_simulations": 256,
+        "exploration_const": 0.5,
+        "p": Infinity,
+        "uncertainty_budget": 0.1,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited",
+        "uncertainty_type": "tv"
+      },
+      "mean_regret": 0.014711236602866216,
+      "regret_se": 0.0010116568839517526,
+      "n_searches": 105
+    },
+    {
+      "rank": 3,
+      "params": {
+        "num_simulations": 256,
+        "exploration_const": 2.0,
+        "p": 16.0,
+        "uncertainty_budget": 0.1,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited",
+        "uncertainty_type": "tv"
+      },
+      "mean_regret": 0.014797282894829044,
+      "regret_se": 0.00128739901815176,
+      "n_searches": 105
+    }
+  ]
+}

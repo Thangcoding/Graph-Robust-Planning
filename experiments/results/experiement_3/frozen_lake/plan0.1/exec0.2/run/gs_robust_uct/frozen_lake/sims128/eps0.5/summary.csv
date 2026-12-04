@@ -1,0 +1,2 @@
+env,algo,theta_plan,theta_exec,num_simulations,exploration_const,p,uncertainty_budget,gamma,rollout_depth,max_depth,final_action,uncertainty_type,mean_robust_regret,mean_nominal_regret,mean_robust_opt,robust_regret_se,nominal_regret_se,robust_opt_se,n_states,n_seeds
+frozen_lake,gs-robust-uct,0.1,0.2,128,2.0,8.0,0.5,0.99,100,50,most_visited,tv,0.0013337827401201795,0.052961160839783125,0.30000000000000004,0.00010471874575168193,0.003924999460966135,0.02267786838055363,10,50

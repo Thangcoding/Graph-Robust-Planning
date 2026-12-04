@@ -1,0 +1,2 @@
+env,algo,theta_plan,theta_exec,num_simulations,exploration_const,p,uncertainty_budget,gamma,rollout_depth,max_depth,final_action,uncertainty_type,mean_robust_regret,mean_nominal_regret,mean_robust_opt,robust_regret_se,nominal_regret_se,robust_opt_se,n_states,n_seeds
+american_option,gsf-robust-uct-plus,0.2,0.6,32,2.0,1.0,0.1,0.99,100,173,most_visited,tv,0.008647937601718649,0.005550601841756546,0.5709756097560975,9.233665843953277e-05,6.599566488789243e-05,0.003952669510074544,164,50

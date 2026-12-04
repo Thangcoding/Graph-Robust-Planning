@@ -1,0 +1,2 @@
+env,algo,theta_plan,theta_exec,num_simulations,exploration_const,p,uncertainty_budget,gamma,rollout_depth,max_depth,final_action,uncertainty_type,mean_robust_regret,mean_nominal_regret,mean_robust_opt,robust_regret_se,nominal_regret_se,robust_opt_se,n_states,n_seeds
+cliffwalking,gsf-robust-uct,0.1,0.2,16,0.1,16.0,0.3,0.99,100,50,most_visited,tv,0.03994433915505108,0.041443065952317705,0.26972972972972975,0.0011560181976945833,0.002293973857284433,0.008888362975121671,37,50

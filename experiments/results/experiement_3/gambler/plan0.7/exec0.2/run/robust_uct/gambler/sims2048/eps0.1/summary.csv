@@ -1,0 +1,2 @@
+env,algo,theta_plan,theta_exec,num_simulations,exploration_const,p,uncertainty_budget,gamma,rollout_depth,max_depth,final_action,uncertainty_type,mean_robust_regret,mean_nominal_regret,mean_robust_opt,robust_regret_se,nominal_regret_se,robust_opt_se,n_states,n_seeds
+gambler,robust-uct,0.7,0.2,2048,0.1,1.0,0.1,0.99,100,50,most_visited,tv,0.013346258152029509,0.020371161129457326,0.45999999999999996,0.0010601422471701412,0.001471449124444604,0.023901087301154856,7,50
