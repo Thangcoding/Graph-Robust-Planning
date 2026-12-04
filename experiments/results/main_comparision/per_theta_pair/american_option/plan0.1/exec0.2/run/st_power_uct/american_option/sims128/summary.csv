@@ -1,0 +1,2 @@
+group,config_id,theta_plan,theta_exec,num_simulations,exploration_const,p,gamma,rollout_depth,max_depth,final_action,success_rate,mean_reward,mean_disc_reward,mean_regret_true,mean_regret,opt_rate,mean_steps,time_per_search,n_seeds,n_episodes,success_se,reward_se,disc_reward_se,regret_true_se
+0.0,stochastic-power-uct,0.1,0.2,128,0.25,inf,0.99,100,50,most_visited,1.0,0.6307195646749628,0.5218369246430344,0.0005544844836327271,0.0008797647083204966,0.9663359563123496,19.93,0.02147605052829826,50,100,0.0,0.011715202570143968,0.009934866448948292,5.883362874727776e-05

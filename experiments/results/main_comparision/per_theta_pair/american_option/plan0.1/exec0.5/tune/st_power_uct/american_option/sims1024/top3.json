@@ -1,0 +1,58 @@
+{
+  "env": "american_option",
+  "algo": "stochastic-power-uct",
+  "num_simulations": 1024,
+  "thetas_plan": [
+    0.1
+  ],
+  "thetas_exec": [
+    0.5
+  ],
+  "top": [
+    {
+      "rank": 1,
+      "params": {
+        "num_simulations": 1024,
+        "exploration_const": 2.0,
+        "p": 1.0,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited"
+      },
+      "mean_regret": 0.0022130710838937006,
+      "regret_se": 2.485517979082085e-05,
+      "n_searches": 2475
+    },
+    {
+      "rank": 2,
+      "params": {
+        "num_simulations": 1024,
+        "exploration_const": 1.0,
+        "p": 1.0,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited"
+      },
+      "mean_regret": 0.002262601292536556,
+      "regret_se": 2.01010129073043e-05,
+      "n_searches": 2475
+    },
+    {
+      "rank": 3,
+      "params": {
+        "num_simulations": 1024,
+        "exploration_const": 0.5,
+        "p": 1.0,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited"
+      },
+      "mean_regret": 0.002508856592586308,
+      "regret_se": 1.4795756911506957e-05,
+      "n_searches": 2475
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "env": "american_option",
+  "algo": "robust-uct",
+  "num_simulations": 1024,
+  "thetas_plan": [
+    0.3
+  ],
+  "thetas_exec": [
+    0.4
+  ],
+  "top": [
+    {
+      "rank": 1,
+      "params": {
+        "num_simulations": 1024,
+        "exploration_const": 1.0,
+        "p": 32.0,
+        "uncertainty_budget": 0.1,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited",
+        "uncertainty_type": "tv"
+      },
+      "mean_regret": 0.00022600385883869305,
+      "regret_se": 2.372277760162665e-05,
+      "n_searches": 2475
+    },
+    {
+      "rank": 2,
+      "params": {
+        "num_simulations": 1024,
+        "exploration_const": 2.0,
+        "p": 32.0,
+        "uncertainty_budget": 0.05,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited",
+        "uncertainty_type": "tv"
+      },
+      "mean_regret": 0.0002261939858946582,
+      "regret_se": 2.827391120121306e-05,
+      "n_searches": 2475
+    },
+    {
+      "rank": 3,
+      "params": {
+        "num_simulations": 1024,
+        "exploration_const": 1.0,
+        "p": Infinity,
+        "uncertainty_budget": 0.1,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited",
+        "uncertainty_type": "tv"
+      },
+      "mean_regret": 0.00024241196521176635,
+      "regret_se": 2.6494069952359153e-05,
+      "n_searches": 2475
+    }
+  ]
+}

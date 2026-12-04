@@ -1,0 +1,58 @@
+{
+  "env": "cliffwalking",
+  "algo": "stochastic-power-uct",
+  "num_simulations": 512,
+  "thetas_plan": [
+    0.3
+  ],
+  "thetas_exec": [
+    0.4
+  ],
+  "top": [
+    {
+      "rank": 1,
+      "params": {
+        "num_simulations": 512,
+        "exploration_const": 0.25,
+        "p": 32.0,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited"
+      },
+      "mean_regret": 0.03449293958598437,
+      "regret_se": 0.0023009259309717746,
+      "n_searches": 555
+    },
+    {
+      "rank": 2,
+      "params": {
+        "num_simulations": 512,
+        "exploration_const": 0.25,
+        "p": Infinity,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited"
+      },
+      "mean_regret": 0.03472127819728983,
+      "regret_se": 0.00248896373588019,
+      "n_searches": 555
+    },
+    {
+      "rank": 3,
+      "params": {
+        "num_simulations": 512,
+        "exploration_const": 0.1,
+        "p": 16.0,
+        "gamma": 0.99,
+        "rollout_depth": 100,
+        "max_depth": 50,
+        "final_action": "most_visited"
+      },
+      "mean_regret": 0.03604643003904376,
+      "regret_se": 0.00298413995101847,
+      "n_searches": 555
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+% Requires \usepackage{graphicx,multirow}.
+
+\begin{table}[htbp]
+\centering
+\caption{Frozen Lake mean reward and true regret by planning setting (mean $\pm$ SE).}
+\label{tab:frozen-lake-mean-reward-se-by-theta-plan}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{|c|l*{4}{rr}|}
+\hline
+\multicolumn{2}{|c|}{} & \multicolumn{2}{c}{$N=256$} & \multicolumn{2}{c}{$N=512$} & \multicolumn{2}{c}{$N=1024$} & \multicolumn{2}{c|}{$N=2048$} \\
+\cline{3-4} \cline{5-6} \cline{7-8} \cline{9-10}
+$\theta_{\mathrm{plan}}$ & Algorithm & Mean reward & True regret & Mean reward & True regret & Mean reward & True regret & Mean reward & True regret \\
+\hline
+\multirow{8}{*}{$0.2$} & UCT & $0.0825 \pm 0.0106$ & $0.0238 \pm 0.0007$ & $0.1338 \pm 0.0093$ & $0.0213 \pm 0.0007$ & $0.1750 \pm 0.0425$ & $0.0172 \pm 0.0012$ & $0.2150 \pm 0.0301^{\dagger}$ & $0.0176 \pm 0.0011^{\dagger}$ \\
+ & Stochastic-Power-UCT & $0.1062 \pm 0.0128$ & $0.0231 \pm 0.0008$ & $0.1437 \pm 0.0143$ & $0.0208 \pm 0.0006$ & $0.1875 \pm 0.0280$ & $0.0162 \pm 0.0010$ & $0.2344 \pm 0.0337^{\dagger}$ & $0.0165 \pm 0.0006^{\dagger}$ \\
+ & GS-Stochastic-Power-UCT & $0.1263 \pm 0.0111$ & $0.0225 \pm 0.0007$ & $0.1963 \pm 0.0114$ & $0.0213 \pm 0.0008$ & $0.2612 \pm 0.0144$ & $0.0179 \pm 0.0005$ & $0.3162 \pm 0.0146$ & $0.0164 \pm 0.0005$ \\
+ & GSF-Stochastic-Power-UCT+ & $0.1988 \pm 0.0128$ & $0.0155 \pm 0.0005$ & $0.2787 \pm 0.0164$ & $0.0153 \pm 0.0006$ & $0.2737 \pm 0.0140$ & $0.0155 \pm 0.0005$ & $0.3106 \pm 0.0286^{\dagger}$ & $0.0148 \pm 0.0007^{\dagger}$ \\
+ & Robust-Power-UCT & $0.0638 \pm 0.0111$ & $0.0254 \pm 0.0007$ & $0.1125 \pm 0.0114$ & $0.0238 \pm 0.0008$ & $0.1750 \pm 0.0126$ & $0.0205 \pm 0.0006$ & $0.1625 \pm 0.0325$ & $0.0190 \pm 0.0009$ \\
+ & GS-Robust-Power-UCT & $0.1613 \pm 0.0109$ & $0.0212 \pm 0.0008$ & $0.2888 \pm 0.0167$ & $0.0160 \pm 0.0006$ & $\mathbf{0.3625} \pm 0.0276$ & $0.0112 \pm 0.0008$ & $0.4000 \pm 0.0339$ & $0.0092 \pm 0.0004$ \\
+ & GSF-Robust-Power-UCT & $\mathbf{0.2888} \pm 0.0139$ & $0.0129 \pm 0.0004$ & $0.2687 \pm 0.0123$ & $0.0113 \pm 0.0004$ & $0.2125 \pm 0.0191$ & $0.0100 \pm 0.0007$ & $0.3187 \pm 0.0197$ & $0.0075 \pm 0.0002$ \\
+ & GSF-Robust-Power-UCT+ & $0.2600 \pm 0.0144$ & $0.0136 \pm 0.0005$ & $\mathbf{0.3275} \pm 0.0139$ & $0.0112 \pm 0.0004$ & $0.3375 \pm 0.0267$ & $0.0085 \pm 0.0004$ & $\mathbf{0.4312} \pm 0.0271$ & $0.0075 \pm 0.0002$ \\
+\hline
+\multirow{8}{*}{$0.3$} & UCT & $0.0838 \pm 0.0107$ & $0.0253 \pm 0.0010$ & $0.1425 \pm 0.0142$ & $0.0225 \pm 0.0007$ & $0.1437 \pm 0.0337$ & $0.0198 \pm 0.0018$ & $0.2056 \pm 0.0224^{\dagger}$ & $0.0189 \pm 0.0012^{\dagger}$ \\
+ & Stochastic-Power-UCT & $0.0712 \pm 0.0096$ & $0.0245 \pm 0.0008$ & $0.1313 \pm 0.0109$ & $0.0213 \pm 0.0007$ & $0.1187 \pm 0.0342$ & $0.0210 \pm 0.0020$ & $0.2219 \pm 0.0280^{\dagger}$ & $0.0176 \pm 0.0011^{\dagger}$ \\
+ & GS-Stochastic-Power-UCT & $0.1212 \pm 0.0126$ & $0.0227 \pm 0.0008$ & $0.2137 \pm 0.0135$ & $0.0207 \pm 0.0007$ & $0.2787 \pm 0.0157$ & $0.0180 \pm 0.0006$ & $0.3137 \pm 0.0260$ & $0.0143 \pm 0.0009$ \\
+ & GSF-Stochastic-Power-UCT+ & $0.2200 \pm 0.0137$ & $0.0162 \pm 0.0005$ & $0.2687 \pm 0.0125$ & $0.0147 \pm 0.0004$ & $0.3225 \pm 0.0148$ & $0.0136 \pm 0.0003$ & $0.3269 \pm 0.0339^{\dagger}$ & $0.0142 \pm 0.0006^{\dagger}$ \\
+ & Robust-Power-UCT & $0.0500 \pm 0.0098$ & $0.0253 \pm 0.0006$ & $0.0688 \pm 0.0098$ & $0.0235 \pm 0.0007$ & $0.1175 \pm 0.0131$ & $0.0231 \pm 0.0007$ & $0.2000 \pm 0.0358$ & $0.0203 \pm 0.0020$ \\
+ & GS-Robust-Power-UCT & $0.1625 \pm 0.0169$ & $0.0222 \pm 0.0010$ & $0.2812 \pm 0.0137$ & $0.0159 \pm 0.0005$ & $\mathbf{0.4437} \pm 0.0329$ & $0.0107 \pm 0.0006$ & $0.4250 \pm 0.0370$ & $0.0093 \pm 0.0004$ \\
+ & GSF-Robust-Power-UCT & $\mathbf{0.3187} \pm 0.0167$ & $0.0136 \pm 0.0005$ & $0.3538 \pm 0.0126$ & $0.0113 \pm 0.0005$ & $0.3500 \pm 0.0312$ & $0.0117 \pm 0.0016$ & $0.4313 \pm 0.0237$ & $0.0076 \pm 0.0006$ \\
+ & GSF-Robust-Power-UCT+ & $0.3150 \pm 0.0116$ & $0.0125 \pm 0.0004$ & $\mathbf{0.3663} \pm 0.0130$ & $0.0104 \pm 0.0004$ & $0.3438 \pm 0.0326$ & $0.0075 \pm 0.0004$ & $\mathbf{0.4562} \pm 0.0349$ & $0.0077 \pm 0.0005$ \\
+\hline
+\multirow{8}{*}{$0.4$} & UCT & $0.0800 \pm 0.0112$ & $0.0256 \pm 0.0009$ & $0.1013 \pm 0.0105$ & $0.0231 \pm 0.0008$ & $0.1000 \pm 0.0212$ & $0.0206 \pm 0.0012$ & $0.1762 \pm 0.0309^{\dagger}$ & $0.0196 \pm 0.0010^{\dagger}$ \\
+ & Stochastic-Power-UCT & $0.0737 \pm 0.0087$ & $0.0250 \pm 0.0010$ & $0.1075 \pm 0.0116$ & $0.0229 \pm 0.0007$ & $0.1062 \pm 0.0295$ & $0.0213 \pm 0.0009$ & $0.1825 \pm 0.0251^{\dagger}$ & $0.0188 \pm 0.0017^{\dagger}$ \\
+ & GS-Stochastic-Power-UCT & $0.1375 \pm 0.0118$ & $0.0217 \pm 0.0008$ & $0.2025 \pm 0.0152$ & $0.0194 \pm 0.0006$ & $0.2913 \pm 0.0169$ & $0.0168 \pm 0.0007$ & $0.3619 \pm 0.0461^{\dagger}$ & $0.0131 \pm 0.0006^{\dagger}$ \\
+ & GSF-Stochastic-Power-UCT+ & $0.2087 \pm 0.0171$ & $0.0179 \pm 0.0007$ & $0.2362 \pm 0.0134$ & $0.0167 \pm 0.0007$ & $0.3275 \pm 0.0142$ & $0.0151 \pm 0.0005$ & $0.3744 \pm 0.0292^{\dagger}$ & $0.0133 \pm 0.0008^{\dagger}$ \\
+ & Robust-Power-UCT & $0.0587 \pm 0.0097$ & $0.0265 \pm 0.0010$ & $0.1013 \pm 0.0101$ & $0.0236 \pm 0.0006$ & $0.1025 \pm 0.0105$ & $0.0220 \pm 0.0006$ & $0.2250 \pm 0.0312$ & $0.0193 \pm 0.0013$ \\
+ & GS-Robust-Power-UCT & $0.1825 \pm 0.0151$ & $0.0201 \pm 0.0007$ & $0.2988 \pm 0.0143$ & $0.0158 \pm 0.0007$ & $0.3688 \pm 0.0354$ & $0.0116 \pm 0.0005$ & $0.4188 \pm 0.0209$ & $0.0089 \pm 0.0008$ \\
+ & GSF-Robust-Power-UCT & $0.3300 \pm 0.0125$ & $0.0131 \pm 0.0004$ & $0.4238 \pm 0.0141$ & $0.0099 \pm 0.0004$ & $0.4500 \pm 0.0333$ & $0.0082 \pm 0.0008$ & $0.5250 \pm 0.0191$ & $0.0069 \pm 0.0004$ \\
+ & GSF-Robust-Power-UCT+ & $\mathbf{0.3350} \pm 0.0168$ & $0.0128 \pm 0.0006$ & $\mathbf{0.4387} \pm 0.0138$ & $0.0090 \pm 0.0002$ & $\mathbf{0.5125} \pm 0.0425$ & $0.0074 \pm 0.0004$ & $\mathbf{0.5437} \pm 0.0476$ & $0.0061 \pm 0.0004$ \\
+\hline
+\multirow{8}{*}{$0.5$} & UCT & $0.0413 \pm 0.0081$ & $0.0260 \pm 0.0007$ & $0.0612 \pm 0.0092$ & $0.0240 \pm 0.0009$ & $0.0856 \pm 0.0073^{\dagger}$ & $0.0235 \pm 0.0006^{\dagger}$ & $0.1206 \pm 0.0096^{\dagger}$ & $0.0231 \pm 0.0007^{\dagger}$ \\
+ & Stochastic-Power-UCT & $0.0575 \pm 0.0082$ & $0.0249 \pm 0.0007$ & $0.0700 \pm 0.0089$ & $0.0247 \pm 0.0008$ & $0.1125 \pm 0.0074^{\dagger}$ & $0.0226 \pm 0.0005^{\dagger}$ & $0.1444 \pm 0.0086^{\dagger}$ & $0.0203 \pm 0.0005^{\dagger}$ \\
+ & GS-Stochastic-Power-UCT & $0.1363 \pm 0.0107$ & $0.0231 \pm 0.0007$ & $0.2675 \pm 0.0164$ & $0.0184 \pm 0.0007$ & $0.3450 \pm 0.0118^{\dagger}$ & $0.0156 \pm 0.0005^{\dagger}$ & $0.4250 \pm 0.0111^{\dagger}$ & $0.0130 \pm 0.0004^{\dagger}$ \\
+ & GSF-Stochastic-Power-UCT+ & $0.2150 \pm 0.0172$ & $0.0178 \pm 0.0007$ & $0.2762 \pm 0.0128$ & $0.0167 \pm 0.0006$ & $0.3231 \pm 0.0108^{\dagger}$ & $0.0149 \pm 0.0004^{\dagger}$ & $0.3956 \pm 0.0130^{\dagger}$ & $0.0142 \pm 0.0004^{\dagger}$ \\
+ & Robust-Power-UCT & $0.0325 \pm 0.0060$ & $0.0256 \pm 0.0007$ & $0.0362 \pm 0.0065$ & $0.0264 \pm 0.0007$ & $0.1062 \pm 0.0097$ & $0.0227 \pm 0.0007$ & $0.1625 \pm 0.0283$ & $0.0215 \pm 0.0010$ \\
+ & GS-Robust-Power-UCT & $0.1825 \pm 0.0114$ & $0.0205 \pm 0.0008$ & $0.3475 \pm 0.0121$ & $0.0150 \pm 0.0005$ & $0.4562 \pm 0.0187$ & $0.0101 \pm 0.0007$ & $0.5500 \pm 0.0370$ & $0.0063 \pm 0.0005$ \\
+ & GSF-Robust-Power-UCT & $\mathbf{0.3975} \pm 0.0125$ & $0.0120 \pm 0.0004$ & $0.4913 \pm 0.0149$ & $0.0087 \pm 0.0003$ & $0.5750 \pm 0.0260$ & $0.0052 \pm 0.0003$ & $0.6375 \pm 0.0320$ & $0.0052 \pm 0.0006$ \\
+ & GSF-Robust-Power-UCT+ & $0.3875 \pm 0.0168$ & $0.0120 \pm 0.0004$ & $\mathbf{0.4963} \pm 0.0158$ & $0.0086 \pm 0.0003$ & $\mathbf{0.5938} \pm 0.0339$ & $0.0059 \pm 0.0003$ & $\mathbf{0.6625} \pm 0.0363$ & $0.0038 \pm 0.0002$ \\
+\hline
+\end{tabular}%
+}
+\par\smallskip
+{\footnotesize Bold marks the highest mean reward for each simulation budget within each planning setting. True regret is the episode-average executed-action regret relative to $Q^*(\theta_{\mathrm{exec}},0)$. Both metrics weight the eight execution settings equally. SE is computed across 10--100 common seeds from seed-level averages over those settings. $\dagger$ marks cells containing results from $N=1000$ or $N=2000$ at the corresponding comparison budget.\par}
+\end{table}

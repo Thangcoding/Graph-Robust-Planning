@@ -1,0 +1,2 @@
+group,config_id,theta_plan,theta_exec,num_simulations,exploration_const,p,uncertainty_budget,gamma,rollout_depth,max_depth,final_action,uncertainty_type,success_rate,mean_reward,mean_disc_reward,mean_regret_true,mean_regret,opt_rate,mean_steps,time_per_search,n_seeds,n_episodes,success_se,reward_se,disc_reward_se,regret_true_se
+0.2,gs-robust-uct,0.2,0.5,16,0.1,1.0,0.2,0.99,100,50,most_visited,tv,0.005,0.005,0.002329403875848967,0.1531298594289417,0.106373952641327,0.17017057739329464,8.955,0.006163186673728409,100,200,0.005,0.005,0.0023294038758489674,0.007189049012412897

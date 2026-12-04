@@ -1,0 +1,2 @@
+group,config_id,theta_plan,theta_exec,num_simulations,exploration_const,p,gamma,rollout_depth,max_depth,final_action,success_rate,mean_reward,mean_disc_reward,mean_regret_true,mean_regret,opt_rate,mean_steps,time_per_search,n_seeds,n_episodes,success_se,reward_se,disc_reward_se,regret_true_se
+0.0,gsf-power-uct,0.5,0.6,128,1.0,inf,0.99,100,50,most_visited,0.1,0.1,0.049896125434741166,0.08138673929567643,0.08650037898761061,0.3680034511095105,18.485,0.06876888558968755,100,200,0.021320071635561044,0.021320071635561044,0.010970285524007755,0.0046683663919279495
