@@ -29,7 +29,8 @@ tune.ENVS["inventory"] = (Inventory, "lam")
 
 ALGOS = ["robust-uct", "gs-robust-uct", "gsf-robust-uct", "gsf-robust-uct-plus"]
 # Planning models match Exp3 (wall-clock time per search).
-THETA_PLAN = {"frozen_lake": 0.1, "cliffwalking": 0.1, "gambler": 0.7, "inventory": 10.0}
+THETA_PLAN = {"frozen_lake": 0.1, "cliffwalking": 0.1, "gambler": 0.7,
+              "american_option": 0.2, "inventory": 10.0}
 SIMS = [2 ** exponent for exponent in range(4, 12)]
 THETA_EXEC = [i / 10 for i in range(1, 9)]
 BUDGETS = [0.1, 0.3, 0.5]

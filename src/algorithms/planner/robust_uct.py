@@ -9,18 +9,6 @@ import numpy as np
 from ..base import Action, BasePlanner, BasePlannerConfig, Node, PathStep 
 from ..registry import register_planner
 
-def tv_worst_case(values: list[float], probs: list[float], budget: float) -> float:
-    ''' TV worst case of a few values: move up to `budget` mass from the highest values to the lowest one
-    (pure python: numpy is slower on 2-4 values) '''
-    order = sorted(range(len(values)), key=values.__getitem__)
-    lowest = values[order[0]]
-    result, budget_remaining = 0.0, budget
-    for i in reversed(order):
-        movable_mass = min(probs[i], budget_remaining)
-        result += values[i] * (probs[i] - movable_mass) + lowest * movable_mass
-        budget_remaining -= movable_mass
-    return result
-
 @dataclass
 class RobustUCTPlannerConfig(BasePlannerConfig): 
     name = 'robust-uct-config'
@@ -159,6 +147,17 @@ def compute_robust_reward(reward_samples: list[float],
         std = np.std(rewards) if n > 1 else 0.0
         return mean - math.sqrt(epsilon) * std
 
+
+def tv_worst_case(values: list[float], probs: list[float], budget: float) -> float:
+    order = sorted(range(len(values)), key=values.__getitem__)
+    lowest = values[order[0]]
+    result, budget_remaining = 0.0, budget
+    for i in reversed(order):
+        movable_mass = min(probs[i], budget_remaining)
+        result += values[i] * (probs[i] - movable_mass) + lowest * movable_mass
+        budget_remaining -= movable_mass
+    return result
+
 def compute_robust_reward_counts(reward_counts: dict[float, int],
                                  uncertainty_budget: float = 2.0,
                                  uncertainty_type: str = 'tv') -> float:
@@ -175,7 +174,6 @@ def compute_robust_reward_counts(reward_counts: dict[float, int],
     probs = [count / n for count in reward_counts.values()]
     return tv_worst_case(rewards, probs, uncertainty_budget)
 
-
 def compute_robust_value(v_values : list[float], 
                          probs: list[float],
                          uncertainty_type: str, 
@@ -186,23 +184,5 @@ def compute_robust_value(v_values : list[float],
 
     if uncertainty_type == 'tv':
         return tv_worst_case(v_values, probs, uncertainty_budget)
-
-    v = np.array(v_values)
-    q = np.array(probs)
-    budget = uncertainty_budget
-
-    if uncertainty_type == "chi2": 
-        sorted_idx = np.argsort(v)
-        v_sorted = v[sorted_idx]
-        q_sorted = q[sorted_idx]
-
-        mean = np.dot(q_sorted, v_sorted)
-        diff = v_sorted - mean
-        std = np.sqrt(np.dot(q_sorted, diff**2))
-
-        ball_radius = budget * std
-
-        return mean - ball_radius
-
     else: 
         raise ValueError(f'Unknown uncertainty type: {uncertainty_type}')
