@@ -197,7 +197,8 @@ def aggregate_results(out, envs, algorithms, sims_values, budgets, theta_plan, n
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--envs", nargs="+", default=["frozen_lake", "gambler"], choices=sorted(tune.ENVS))
-    parser.add_argument("--algos", nargs="+", default=ALGOS, choices=ALGOS)
+    parser.add_argument("--algos", nargs="+", default=ALGOS,
+                        choices=[*ALGOS, "robust-uct-ms", "gs-robust-uct-ms"])
     parser.add_argument("--sims", nargs="+", type=int, default=SIMS)
     parser.add_argument("--eps", type=float, nargs="+", default=BUDGETS, help="fixed TV budgets to run")
     parser.add_argument("--aggregate-only", action="store_true", help="rebuild averages from saved evaluation searches")
