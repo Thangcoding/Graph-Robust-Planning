@@ -1,3 +1,8 @@
+"""Select planner parameters by minimizing mean regret across model pairs.
+
+Screen the full grid, refine the best candidates on fresh seeds, then write
+the top configurations to top3.json for run.py.
+"""
 
 from __future__ import annotations
 
@@ -5,6 +10,7 @@ import argparse
 import json
 import os
 import sys
+from itertools import product
 from multiprocessing import Pool
 
 import numpy as np
@@ -83,23 +89,25 @@ def set_state(env, state: int, t: int = 0) -> None:
         env.update_action_space()
 
 
-# ---------------------------------------------------------------- configs
-
 def make_configs(algo: str, sims: int, eps: float | None = None, p: float | None = None) -> list[dict]:
     """Every combination of the searched hyper-parameters that this planner's config has (uncertainty_budget fixed
     to eps when given)."""
     fields = PLANNERS[algo].config_cls.__dataclass_fields__
-    space = SEARCH_SPACE if eps is None else {**SEARCH_SPACE, "uncertainty_budget": [eps]}
+    space = SEARCH_SPACE.copy()
+    if eps is not None:
+        space["uncertainty_budget"] = [eps]
     if p is not None:
         if "p" not in fields or not p > 0:
             raise ValueError(f"{algo} requires a positive power parameter for --power")
-        space = {**space, "p": [p]}
+        space["p"] = [p]
     searched = {name: values for name, values in space.items() if name in fields}
     fixed = {name: value for name, value in FIXED.items() if name in fields}
 
-    configs = [{**fixed, "num_simulations": sims}]
-    for name, values in searched.items():
-        configs = [{**config, name: value} for config in configs for value in values]
+    # Grid order determines config_id, which breaks ties during ranking.
+    configs = []
+    for values in product(*searched.values()):
+        parameters = dict(zip(searched, values))
+        configs.append({**fixed, "num_simulations": sims, **parameters})
     return configs
 
 
@@ -144,8 +152,10 @@ def scored_states(truth: dict) -> list[int]:
 
 def search_once(job: dict) -> list[dict]:
     """One search from a fixed state of the nominal model; the root action is scored in every real env."""
-    seeds = np.random.SeedSequence([job["seed"], job["state"], round(job["theta_plan"] * 1e6), TUNE_TAG]).spawn(2)
-    env_seed, planner_seed = (int(s.generate_state(1)[0]) for s in seeds)
+    # All configurations use the same random streams for each state and model.
+    theta_id = round(job["theta_plan"] * 1e6)
+    sequence = np.random.SeedSequence([job["seed"], job["state"], theta_id, TUNE_TAG])
+    env_seed, planner_seed = (int(stream.generate_state(1)[0]) for stream in sequence.spawn(2))
     config = job["config"]
 
     plan_env = make_env(job["env"], job["theta_plan"], seed=env_seed)
@@ -167,10 +177,20 @@ def evaluate(env: str, algo: str, configs: dict[int, dict], seeds: list[int], ro
     if states_by_config is None:
         states = scored_states(truth)
         states_by_config = dict.fromkeys(configs, states)
-    jobs = [{"env": env, "algo": algo, "round": round_name, "config_id": config_id, "config": config,
-             "theta_plan": theta, "state": state, "seed": seed}
-            for config_id, config in configs.items() for theta in THETAS[env]
-            for state in states_by_config[config_id] for seed in seeds]
+    jobs = []
+    for config_id, config in configs.items():
+        states = states_by_config[config_id]
+        for theta, state, seed in product(THETAS[env], states, seeds):
+            jobs.append({
+                "env": env,
+                "algo": algo,
+                "round": round_name,
+                "config_id": config_id,
+                "config": config,
+                "theta_plan": theta,
+                "state": state,
+                "seed": seed,
+            })
     print(f"[{round_name}] {len(configs)} configs, {len(jobs)} searches", flush=True)
 
     rows = []
@@ -190,11 +210,19 @@ def summarize(searches: pd.DataFrame) -> pd.DataFrame:
     pairs = ["theta_plan", "theta_exec"]
     searches = searches.sort_values(["config_id", *pairs, "seed", "state"])
     per_pair = searches.groupby(["config_id", *pairs]).regret_true.mean()
-    per_seed = searches.groupby(["config_id", "seed", *pairs]).regret_true.mean().groupby(["config_id", "seed"]).mean()
-    scores = pd.DataFrame({"mean_regret": per_pair.groupby("config_id").mean(),
-                           "regret_se": per_seed.groupby("config_id").sem().fillna(0.0),
-                           "n_searches": searches.groupby("config_id").size() // searches.theta_exec.nunique()})
-    params = searches.groupby("config_id")[[n for n in PARAM_NAMES if n in searches.columns]].first()
+    seed_keys = ["config_id", "seed"]
+    per_seed_pair = searches.groupby([*seed_keys, *pairs]).regret_true.mean()
+    per_seed = per_seed_pair.groupby(seed_keys).mean()
+
+    # Each search produces one row per execution model.
+    by_config = searches.groupby("config_id")
+    scores = pd.DataFrame({
+        "mean_regret": per_pair.groupby("config_id").mean(),
+        "regret_se": per_seed.groupby("config_id").sem().fillna(0.0),
+        "n_searches": by_config.size() // searches.theta_exec.nunique(),
+    })
+    param_columns = [name for name in PARAM_NAMES if name in searches.columns]
+    params = by_config[param_columns].first()
     return params.join(scores).reset_index()
 
 
@@ -218,11 +246,14 @@ def tune(env: str, algo: str, sims: int, workers: int, eps: float | None = None,
     screened = rank(summarize(screen))
 
     # round 2: the best configs, on new seeds
-    finalists = screened[screened["rank"] <= REFINE_TOP].config_id.tolist()
-    refine = evaluate(env, algo, {i: configs[i] for i in finalists}, REFINE_SEEDS, "refine", workers, truth)
+    finalists = screened.loc[screened["rank"] <= REFINE_TOP, "config_id"].tolist()
+    finalist_configs = {i: configs[i] for i in finalists}
+    refine = evaluate(env, algo, finalist_configs, REFINE_SEEDS, "refine", workers, truth)
 
-    # finalists are ranked on both rounds pooled; the configs dropped after the screen keep their ranks after them
-    pooled = rank(summarize(pd.concat([screen[screen.config_id.isin(finalists)], refine])))
+    # Only finalists are ranked again. Other configurations keep their screen ranks.
+    finalist_screen = screen[screen.config_id.isin(finalists)]
+    pooled_searches = pd.concat([finalist_screen, refine])
+    pooled = rank(summarize(pooled_searches))
     dropped = screened[~screened.config_id.isin(finalists)]
 
     results = pd.concat([pooled.assign(refined=True), dropped.assign(refined=False)], ignore_index=True)
@@ -266,7 +297,7 @@ def apply_theta_args(args: argparse.Namespace) -> None:
         EXEC_THETAS[args.env] = args.theta_exec
 
 
-def main() -> None:
+def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--env", required=True, choices=sorted(ENVS))
     parser.add_argument("--algo", required=True, choices=sorted(PLANNERS))
@@ -277,7 +308,11 @@ def main() -> None:
     parser.add_argument("--power", type=float, help="fix p to this value, including inf")
     parser.add_argument("--tune-root", default=OUT)
     add_theta_args(parser)
-    args = parser.parse_args()
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = _parse_args()
     apply_theta_args(args)
 
     searches, results = tune(args.env, args.algo, args.sims, args.workers, args.eps, args.power)

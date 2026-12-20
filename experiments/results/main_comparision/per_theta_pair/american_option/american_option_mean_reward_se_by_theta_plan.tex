@@ -2,54 +2,44 @@
 
 \begin{table}[htbp]
 \centering
-\caption{American Option mean reward and true regret by planning setting (mean $\pm$ SE).}
+\caption{American Option mean reward by planning setting (mean $\pm$ SE).}
 \label{tab:american-option-mean-reward-se-by-theta-plan}
 \setlength{\tabcolsep}{3pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{|c|l*{4}{rr}|}
+\begin{tabular}{|c|l|*{8}{c|}}
 \hline
-\multicolumn{2}{|c|}{} & \multicolumn{2}{c}{$N=256$} & \multicolumn{2}{c}{$N=512$} & \multicolumn{2}{c}{$N=1024$} & \multicolumn{2}{c|}{$N=2048$} \\
-\cline{3-4} \cline{5-6} \cline{7-8} \cline{9-10}
-$\theta_{\mathrm{plan}}$ & Algorithm & Mean reward & True regret & Mean reward & True regret & Mean reward & True regret & Mean reward & True regret \\
+$\theta_{\mathrm{plan}}$ & Algorithm & $N=16$ & $N=32$ & $N=64$ & $N=128$ & $N=256$ & $N=512$ & $N=1024$ & $N=2048$ \\
 \hline
-\multirow{8}{*}{$0.1$} & UCT & $0.2678 \pm 0.0071$ & $0.0015 \pm 0.0001$ & $0.2723 \pm 0.0071$ & $0.0012 \pm 0.0001$ & $0.2754 \pm 0.0070$ & $0.0011 \pm 0.0001$ & $0.2779 \pm 0.0071$ & $0.0009 \pm 0.0001$ \\
- & Stochastic-Power-UCT & $0.2823 \pm 0.0072$ & $0.0009 \pm 0.0001$ & $0.2842 \pm 0.0073$ & $0.0008 \pm 0.0001$ & $0.2851 \pm 0.0074$ & $0.0007 \pm 0.0001$ & $0.2860 \pm 0.0075$ & $0.0007 \pm 0.0001$ \\
- & GS-Stochastic-Power-UCT & $0.2839 \pm 0.0072$ & $0.0009 \pm 0.0001$ & $0.2847 \pm 0.0074$ & $0.0008 \pm 0.0001$ & $0.2853 \pm 0.0074$ & $0.0008 \pm 0.0001$ & $0.2860 \pm 0.0074$ & $0.0007 \pm 0.0001$ \\
- & GSF-Stochastic-Power-UCT+ & $0.2839 \pm 0.0072$ & $0.0009 \pm 0.0001$ & $0.2847 \pm 0.0074$ & $0.0008 \pm 0.0001$ & $0.2853 \pm 0.0074$ & $0.0008 \pm 0.0001$ & $0.2860 \pm 0.0074$ & $0.0007 \pm 0.0001$ \\
- & Robust-Power-UCT & $\mathbf{0.2946} \pm 0.0070$ & $0.0005 \pm 0.0001$ & $0.2945 \pm 0.0073$ & $0.0005 \pm 0.0001$ & $0.2941 \pm 0.0070$ & $0.0008 \pm 0.0001$ & $0.2959 \pm 0.0068$ & $0.0007 \pm 0.0001$ \\
- & GS-Robust-Power-UCT & --- & --- & --- & --- & --- & --- & --- & --- \\
- & GSF-Robust-Power-UCT & --- & --- & --- & --- & --- & --- & --- & --- \\
- & GSF-Robust-Power-UCT+ & $0.2945 \pm 0.0070$ & $0.0006 \pm 0.0001$ & $\mathbf{0.2954} \pm 0.0071$ & $0.0005 \pm 0.0001$ & $\mathbf{0.2952} \pm 0.0070$ & $0.0004 \pm 0.0001$ & $\mathbf{0.2959} \pm 0.0069$ & $0.0005 \pm 0.0001$ \\
+\multirow{6}{*}{$0.1$} & UCT & $0.2465 \pm 0.0080$ & $0.2490 \pm 0.0081$ & $0.2596 \pm 0.0079$ & $0.2648 \pm 0.0073$ & $0.2678 \pm 0.0071$ & $0.2723 \pm 0.0071$ & $0.2754 \pm 0.0070$ & $0.2779 \pm 0.0071$ \\
+ & Stochastic-Power-UCT & $0.2491 \pm 0.0079$ & $0.2652 \pm 0.0076$ & $0.2727 \pm 0.0072$ & $0.2787 \pm 0.0073$ & $0.2823 \pm 0.0072$ & $0.2842 \pm 0.0073$ & $0.2851 \pm 0.0074$ & $0.2860 \pm 0.0075$ \\
+ & GS-Stochastic-Power-UCT & $0.2494 \pm 0.0080$ & $0.2688 \pm 0.0072$ & $0.2717 \pm 0.0073$ & $0.2774 \pm 0.0069$ & $0.2839 \pm 0.0072$ & $0.2847 \pm 0.0074$ & $0.2853 \pm 0.0074$ & $0.2860 \pm 0.0074$ \\
+ & GSF-Stochastic-Power-UCT & $0.2494 \pm 0.0080$ & $0.2688 \pm 0.0072$ & $0.2717 \pm 0.0073$ & $0.2774 \pm 0.0069$ & $0.2839 \pm 0.0072$ & $0.2847 \pm 0.0074$ & $0.2853 \pm 0.0074$ & $0.2860 \pm 0.0074$ \\
+ & Robust-Power-UCT & $0.2593 \pm 0.0089$ & $\mathbf{0.2765} \pm 0.0076$ & $0.2872 \pm 0.0069$ & $\mathbf{0.2940} \pm 0.0071$ & $\mathbf{0.2946} \pm 0.0070$ & $0.2945 \pm 0.0073$ & $0.2941 \pm 0.0070$ & $0.2959 \pm 0.0068$ \\
+ & RGP-UCT & $\mathbf{0.2594} \pm 0.0088^{\dagger}$ & $0.2752 \pm 0.0079^{\dagger}$ & $\mathbf{0.2905} \pm 0.0073^{\dagger}$ & $0.2935 \pm 0.0074^{\dagger}$ & $0.2945 \pm 0.0070^{\dagger}$ & $\mathbf{0.2954} \pm 0.0071^{\dagger}$ & $\mathbf{0.2952} \pm 0.0070^{\dagger}$ & $\mathbf{0.2959} \pm 0.0069^{\dagger}$ \\
 \hline
-\multirow{8}{*}{$0.2$} & UCT & $0.2636 \pm 0.0074$ & $0.0017 \pm 0.0001$ & $0.2684 \pm 0.0070$ & $0.0014 \pm 0.0001$ & $0.2713 \pm 0.0069$ & $0.0012 \pm 0.0001$ & $0.2747 \pm 0.0071$ & $0.0011 \pm 0.0001$ \\
- & Stochastic-Power-UCT & $0.2808 \pm 0.0072$ & $0.0010 \pm 0.0001$ & $0.2832 \pm 0.0073$ & $0.0009 \pm 0.0001$ & $0.2855 \pm 0.0073$ & $0.0008 \pm 0.0001$ & $0.2864 \pm 0.0074$ & $0.0007 \pm 0.0001$ \\
- & GS-Stochastic-Power-UCT & $0.2816 \pm 0.0072$ & $0.0010 \pm 0.0001$ & $0.2840 \pm 0.0073$ & $0.0008 \pm 0.0001$ & $0.2864 \pm 0.0074$ & $0.0007 \pm 0.0001$ & $0.2872 \pm 0.0074$ & $0.0007 \pm 0.0001$ \\
- & GSF-Stochastic-Power-UCT+ & $0.2816 \pm 0.0072$ & $0.0010 \pm 0.0001$ & $0.2840 \pm 0.0073$ & $0.0008 \pm 0.0001$ & $0.2858 \pm 0.0074$ & $0.0007 \pm 0.0001$ & $0.2868 \pm 0.0075$ & $0.0007 \pm 0.0001$ \\
- & Robust-Power-UCT & $\mathbf{0.2948} \pm 0.0066$ & $0.0007 \pm 0.0001$ & $0.2948 \pm 0.0068$ & $0.0006 \pm 0.0001$ & $0.2945 \pm 0.0067$ & $0.0006 \pm 0.0001$ & $0.2948 \pm 0.0067$ & $0.0006 \pm 0.0000$ \\
- & GS-Robust-Power-UCT & --- & --- & --- & --- & --- & --- & --- & --- \\
- & GSF-Robust-Power-UCT & --- & --- & --- & --- & --- & --- & --- & --- \\
- & GSF-Robust-Power-UCT+ & $0.2942 \pm 0.0068$ & $0.0008 \pm 0.0001$ & $\mathbf{0.2955} \pm 0.0066$ & $0.0007 \pm 0.0001$ & $\mathbf{0.2963} \pm 0.0068$ & $0.0007 \pm 0.0001$ & $\mathbf{0.2961} \pm 0.0069$ & $0.0007 \pm 0.0001$ \\
+\multirow{6}{*}{$0.2$} & UCT & $0.2305 \pm 0.0059$ & $0.2565 \pm 0.0057$ & $0.2660 \pm 0.0050$ & $0.2602 \pm 0.0070$ & $0.2636 \pm 0.0074$ & $0.2684 \pm 0.0070$ & $0.2713 \pm 0.0069$ & $0.2747 \pm 0.0071$ \\
+ & Stochastic-Power-UCT & $0.2488 \pm 0.0060$ & $0.2751 \pm 0.0052$ & $0.2839 \pm 0.0053$ & $0.2753 \pm 0.0073$ & $0.2808 \pm 0.0072$ & $0.2832 \pm 0.0073$ & $0.2855 \pm 0.0073$ & $0.2864 \pm 0.0074$ \\
+ & GS-Stochastic-Power-UCT & $\mathbf{0.2502} \pm 0.0063$ & $0.2716 \pm 0.0052$ & $0.2816 \pm 0.0052$ & $0.2767 \pm 0.0071$ & $0.2816 \pm 0.0072$ & $0.2840 \pm 0.0073$ & $0.2864 \pm 0.0074$ & $0.2872 \pm 0.0074$ \\
+ & GSF-Stochastic-Power-UCT & $\mathbf{0.2502} \pm 0.0063$ & $0.2716 \pm 0.0052$ & $0.2816 \pm 0.0052$ & $0.2767 \pm 0.0071$ & $0.2816 \pm 0.0072$ & $0.2840 \pm 0.0073$ & $0.2858 \pm 0.0074$ & $0.2868 \pm 0.0075$ \\
+ & Robust-Power-UCT & $0.2284 \pm 0.0055$ & $0.2778 \pm 0.0055$ & $0.2953 \pm 0.0048$ & $0.2928 \pm 0.0068$ & $\mathbf{0.2948} \pm 0.0066$ & $0.2948 \pm 0.0068$ & $0.2945 \pm 0.0067$ & $0.2948 \pm 0.0067$ \\
+ & RGP-UCT & $0.2323 \pm 0.0056$ & $\mathbf{0.2809} \pm 0.0052$ & $\mathbf{0.2969} \pm 0.0052$ & $\mathbf{0.2937} \pm 0.0071^{\dagger}$ & $0.2942 \pm 0.0068^{\dagger}$ & $\mathbf{0.2955} \pm 0.0066^{\dagger}$ & $\mathbf{0.2963} \pm 0.0068^{\dagger}$ & $\mathbf{0.2961} \pm 0.0069^{\dagger}$ \\
 \hline
-\multirow{8}{*}{$0.3$} & UCT & $0.2563 \pm 0.0070$ & $0.0023 \pm 0.0001$ & $0.2585 \pm 0.0069$ & $0.0020 \pm 0.0001$ & $0.2629 \pm 0.0068$ & $0.0017 \pm 0.0001$ & $0.2673 \pm 0.0068$ & $0.0015 \pm 0.0001$ \\
- & Stochastic-Power-UCT & $0.2754 \pm 0.0072$ & $0.0013 \pm 0.0001$ & $0.2794 \pm 0.0072$ & $0.0010 \pm 0.0001$ & $0.2833 \pm 0.0071$ & $0.0009 \pm 0.0001$ & $0.2839 \pm 0.0071$ & $0.0008 \pm 0.0001$ \\
- & GS-Stochastic-Power-UCT & $0.2756 \pm 0.0069$ & $0.0012 \pm 0.0001$ & $0.2790 \pm 0.0072$ & $0.0010 \pm 0.0001$ & $0.2824 \pm 0.0071$ & $0.0009 \pm 0.0001$ & $0.2838 \pm 0.0072$ & $0.0008 \pm 0.0001$ \\
- & GSF-Stochastic-Power-UCT+ & $0.2756 \pm 0.0069$ & $0.0012 \pm 0.0001$ & $0.2790 \pm 0.0072$ & $0.0010 \pm 0.0001$ & $0.2824 \pm 0.0071$ & $0.0009 \pm 0.0001$ & $0.2838 \pm 0.0072$ & $0.0008 \pm 0.0001$ \\
- & Robust-Power-UCT & $0.2866 \pm 0.0068$ & $0.0008 \pm 0.0001$ & $0.2892 \pm 0.0068$ & $0.0005 \pm 0.0000$ & $0.2888 \pm 0.0068$ & $0.0004 \pm 0.0000$ & $\mathbf{0.2908} \pm 0.0069$ & $0.0003 \pm 0.0000$ \\
- & GS-Robust-Power-UCT & --- & --- & --- & --- & --- & --- & --- & --- \\
- & GSF-Robust-Power-UCT & --- & --- & --- & --- & --- & --- & --- & --- \\
- & GSF-Robust-Power-UCT+ & $\mathbf{0.2876} \pm 0.0066$ & $0.0007 \pm 0.0001$ & $\mathbf{0.2901} \pm 0.0068$ & $0.0005 \pm 0.0000$ & $\mathbf{0.2908} \pm 0.0068$ & $0.0004 \pm 0.0000$ & $0.2901 \pm 0.0069$ & $0.0003 \pm 0.0000$ \\
+\multirow{6}{*}{$0.3$} & UCT & $0.1526 \pm 0.0074$ & $0.1952 \pm 0.0091$ & $0.2370 \pm 0.0079$ & $0.2485 \pm 0.0074$ & $0.2563 \pm 0.0070$ & $0.2585 \pm 0.0069$ & $0.2629 \pm 0.0068$ & $0.2673 \pm 0.0068$ \\
+ & Stochastic-Power-UCT & $0.1821 \pm 0.0104$ & $0.2363 \pm 0.0077$ & $0.2635 \pm 0.0076$ & $0.2692 \pm 0.0072$ & $0.2754 \pm 0.0072$ & $0.2794 \pm 0.0072$ & $0.2833 \pm 0.0071$ & $0.2839 \pm 0.0071$ \\
+ & GS-Stochastic-Power-UCT & $\mathbf{0.1832} \pm 0.0105$ & $\mathbf{0.2389} \pm 0.0081$ & $0.2601 \pm 0.0079$ & $0.2707 \pm 0.0067$ & $0.2756 \pm 0.0069$ & $0.2790 \pm 0.0072$ & $0.2824 \pm 0.0071$ & $0.2838 \pm 0.0072$ \\
+ & GSF-Stochastic-Power-UCT & $\mathbf{0.1832} \pm 0.0105$ & $\mathbf{0.2389} \pm 0.0081$ & $0.2601 \pm 0.0079$ & $0.2707 \pm 0.0067$ & $0.2756 \pm 0.0069$ & $0.2790 \pm 0.0072$ & $0.2824 \pm 0.0071$ & $0.2838 \pm 0.0072$ \\
+ & Robust-Power-UCT & $0.1597 \pm 0.0093$ & $0.2300 \pm 0.0079$ & $\mathbf{0.2685} \pm 0.0068$ & $\mathbf{0.2863} \pm 0.0066$ & $0.2866 \pm 0.0068$ & $0.2892 \pm 0.0068$ & $0.2888 \pm 0.0068$ & $\mathbf{0.2908} \pm 0.0069$ \\
+ & RGP-UCT & $0.1618 \pm 0.0097$ & $0.2289 \pm 0.0084$ & $0.2678 \pm 0.0069$ & $0.2835 \pm 0.0067^{\dagger}$ & $\mathbf{0.2876} \pm 0.0066^{\dagger}$ & $\mathbf{0.2901} \pm 0.0068^{\dagger}$ & $\mathbf{0.2908} \pm 0.0068^{\dagger}$ & $0.2901 \pm 0.0069^{\dagger}$ \\
 \hline
-\multirow{8}{*}{$0.4$} & UCT & $0.1989 \pm 0.0059$ & $0.0094 \pm 0.0007$ & $0.2194 \pm 0.0057$ & $0.0064 \pm 0.0006$ & $0.2286 \pm 0.0056$ & $0.0047 \pm 0.0003$ & $0.2360 \pm 0.0058$ & $0.0038 \pm 0.0002$ \\
- & Stochastic-Power-UCT & $\mathbf{0.2595} \pm 0.0066$ & $0.0023 \pm 0.0002$ & $0.2627 \pm 0.0064$ & $0.0019 \pm 0.0001$ & $0.2654 \pm 0.0065$ & $0.0016 \pm 0.0001$ & $0.2657 \pm 0.0066$ & $0.0015 \pm 0.0001$ \\
- & GS-Stochastic-Power-UCT & $0.2585 \pm 0.0065$ & $0.0024 \pm 0.0002$ & $\mathbf{0.2636} \pm 0.0065$ & $0.0020 \pm 0.0002$ & $0.2623 \pm 0.0064$ & $0.0018 \pm 0.0001$ & $0.2637 \pm 0.0066$ & $0.0016 \pm 0.0001$ \\
- & GSF-Stochastic-Power-UCT+ & $0.2585 \pm 0.0065$ & $0.0024 \pm 0.0002$ & $\mathbf{0.2636} \pm 0.0065$ & $0.0020 \pm 0.0002$ & $\mathbf{0.2662} \pm 0.0064$ & $0.0016 \pm 0.0001$ & $\mathbf{0.2665} \pm 0.0064$ & $0.0015 \pm 0.0001$ \\
- & Robust-Power-UCT & $0.2421 \pm 0.0062$ & $0.0042 \pm 0.0003$ & $0.2503 \pm 0.0060$ & $0.0029 \pm 0.0002$ & $0.2545 \pm 0.0063$ & $0.0025 \pm 0.0001$ & $0.2534 \pm 0.0060$ & $0.0024 \pm 0.0001$ \\
- & GS-Robust-Power-UCT & --- & --- & --- & --- & --- & --- & --- & --- \\
- & GSF-Robust-Power-UCT & --- & --- & --- & --- & --- & --- & --- & --- \\
- & GSF-Robust-Power-UCT+ & $0.2377 \pm 0.0059$ & $0.0052 \pm 0.0006$ & $0.2449 \pm 0.0058$ & $0.0036 \pm 0.0003$ & $0.2476 \pm 0.0054$ & $0.0033 \pm 0.0002$ & $0.2446 \pm 0.0060$ & $0.0033 \pm 0.0001$ \\
+\multirow{6}{*}{$0.4$} & UCT & $0.1078 \pm 0.0041$ & $0.1268 \pm 0.0047$ & $0.1535 \pm 0.0047$ & $0.1727 \pm 0.0072$ & $0.1989 \pm 0.0059$ & $0.2194 \pm 0.0057$ & $0.2286 \pm 0.0056$ & $0.2360 \pm 0.0058$ \\
+ & Stochastic-Power-UCT & $0.1338 \pm 0.0050$ & $0.1802 \pm 0.0051$ & $\mathbf{0.2297} \pm 0.0054$ & $0.2483 \pm 0.0071$ & $\mathbf{0.2595} \pm 0.0066$ & $0.2627 \pm 0.0064$ & $0.2654 \pm 0.0065$ & $0.2657 \pm 0.0066$ \\
+ & GS-Stochastic-Power-UCT & $\mathbf{0.1341} \pm 0.0052$ & $\mathbf{0.1821} \pm 0.0055$ & $0.2270 \pm 0.0054$ & $\mathbf{0.2504} \pm 0.0071$ & $0.2585 \pm 0.0065$ & $\mathbf{0.2636} \pm 0.0065$ & $0.2623 \pm 0.0064$ & $0.2637 \pm 0.0066$ \\
+ & GSF-Stochastic-Power-UCT & $\mathbf{0.1341} \pm 0.0052$ & $\mathbf{0.1821} \pm 0.0055$ & $0.2270 \pm 0.0054$ & $\mathbf{0.2504} \pm 0.0071$ & $0.2585 \pm 0.0065$ & $\mathbf{0.2636} \pm 0.0065$ & $\mathbf{0.2662} \pm 0.0064$ & $\mathbf{0.2665} \pm 0.0064$ \\
+ & Robust-Power-UCT & $0.1094 \pm 0.0044$ & $0.1489 \pm 0.0051$ & $0.1959 \pm 0.0054$ & $0.2149 \pm 0.0063$ & $0.2421 \pm 0.0062$ & $0.2503 \pm 0.0060$ & $0.2545 \pm 0.0063$ & $0.2534 \pm 0.0060$ \\
+ & RGP-UCT & $0.1107 \pm 0.0042$ & $0.1510 \pm 0.0047$ & $0.2020 \pm 0.0056$ & $0.2252 \pm 0.0066^{\dagger}$ & $0.2377 \pm 0.0059^{\dagger}$ & $0.2449 \pm 0.0058^{\dagger}$ & $0.2476 \pm 0.0054^{\dagger}$ & $0.2446 \pm 0.0060^{\dagger}$ \\
 \hline
 \end{tabular}%
 }
 \par\smallskip
-{\footnotesize Bold marks the highest reported mean reward for each simulation budget within each planning setting. True regret is the episode-average executed-action regret relative to $Q^*(\theta_{\mathrm{exec}},0)$. Both metrics weight the eight execution settings equally. SE is computed across 50--100 common seeds from seed-level averages over those settings. An em dash indicates that results are unavailable for at least one of the eight execution settings.\par}
+{\footnotesize Bold marks the highest mean reward for each planning setting and budget, using unrounded values. Means weight the eight execution settings equally. SE uses seed averages across all eight settings. $\dagger$ denotes proxy results from \texttt{gsf-robust-uct-plus} where direct RGP-UCT runs do not cover all eight execution settings.\par}
 \end{table}

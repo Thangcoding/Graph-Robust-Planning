@@ -21,6 +21,17 @@ P_VALUES="${P_VALUES:-none}"
 TUNE_ROOT="${TUNE_ROOT:-experiments/tune_config}"
 RUN_ROOT="${RUN_ROOT:-experiments/results}"
 LOG_DIR="${LOG_DIR:-experiments/logs}"
+if [[ -z "${PYTHON:-}" ]]; then
+    if command -v python >/dev/null 2>&1; then
+        PYTHON=python
+    else
+        PYTHON=python3
+    fi
+fi
+if ! command -v "$PYTHON" >/dev/null 2>&1; then
+    echo "Python interpreter '$PYTHON' not found. Set PYTHON to the interpreter in your project environment." >&2
+    exit 127
+fi
 mkdir -p "$LOG_DIR"
 
 for ENV in $ENVS; do
@@ -51,7 +62,7 @@ for ENV in $ENVS; do
 
       if [ -z "${SKIP_TUNE:-}" ]; then
         echo "================ tune | $ENV | $ALGO | sims $B | eps $E | p $P ================"
-        python experiments/tune.py "${ARGS[@]}" 2>&1 | tee "$LOG_DIR/${NAME}_tune.log"
+        "$PYTHON" experiments/tune.py "${ARGS[@]}" 2>&1 | tee "$LOG_DIR/${NAME}_tune.log"
       fi
 
       echo "================ run  | $ENV | $ALGO | sims $B | eps $E | p $P ================"
@@ -59,7 +70,10 @@ for ENV in $ENVS; do
       if [ -n "${EVAL_SEEDS:-}" ]; then
         SEED_ARGS=(--seeds "$EVAL_SEEDS")
       fi
-      python experiments/run.py "${ARGS[@]}" "${SEED_ARGS[@]}" --run-root "$RUN_ROOT" 2>&1 | tee "$LOG_DIR/${NAME}_run.log"
+      if [ -n "${EVAL_TUNE_SIMS:-}" ]; then
+        SEED_ARGS+=(--tune-sims "$EVAL_TUNE_SIMS")
+      fi
+      "$PYTHON" experiments/run.py "${ARGS[@]}" "${SEED_ARGS[@]}" --run-root "$RUN_ROOT" 2>&1 | tee "$LOG_DIR/${NAME}_run.log"
       done
      done
     done 

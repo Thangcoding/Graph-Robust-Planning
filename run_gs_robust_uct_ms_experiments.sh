@@ -26,10 +26,11 @@ out="${OUT:-experiments/results/gs_robust_uct_ms}"
 
 run_sensitivity() {
     local experiment="$1" env="$2" plan="$3" exec_grid="$4" eps="$5" powers="$6"
-    local destination="$out/$experiment"
+    local destination="$out/$experiment" seeds=100
+    if [[ "$experiment" == exp5 ]]; then seeds=20; fi
 
     ENVS="$env" ALGOS="$algo" SIMS=2000 EPS="$eps" P_VALUES="$powers" \
-        THETA_PLAN="$plan" THETA_EXEC="$exec_grid" EVAL_SEEDS=100 SKIP_TUNE= \
+        THETA_PLAN="$plan" THETA_EXEC="$exec_grid" EVAL_SEEDS="$seeds" SKIP_TUNE= \
         TUNE_ROOT="$destination/tune" RUN_ROOT="$destination/run" LOG_DIR="$destination/logs" \
         bash scripts/run_pipeline.sh
 }

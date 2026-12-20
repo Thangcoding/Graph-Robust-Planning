@@ -1,3 +1,8 @@
+"""Evaluate the best configuration saved by tune.py.
+
+For each planning and execution model pair, run complete episodes and save
+episodes.csv and summary.csv. Use --tune-sims to reuse a different tuning budget.
+"""
 from __future__ import annotations
 
 import argparse
@@ -5,6 +10,7 @@ import json
 import os
 import sys
 import time
+from itertools import product
 from multiprocessing import Pool
 
 import numpy as np
@@ -50,11 +56,11 @@ def solve_models(env: str, configs: list[dict]) -> dict:
     """The Q* run_episode scores against: (theta_plan, eps of every config) for `regret`, (theta_exec, 0) for
     `regret_true`."""
     epsilons = {tune.group_of(c["params"]) for c in configs}
-    needed = {(theta, eps) for theta in PLAN_THETAS[env] for eps in epsilons} | \
-             {(theta, 0.0) for theta in EXEC_THETAS[env]}
+    planning_models = set(product(PLAN_THETAS[env], epsilons))
+    execution_models = {(theta, 0.0) for theta in EXEC_THETAS[env]}
+    needed = planning_models | execution_models
     return {(theta, eps): solve(make_env(env, theta), FIXED["gamma"], eps) for theta, eps in sorted(needed)}
 
-# ---------------------------------------------------------------- runs
 
 def run_episode(job: dict) -> dict:
     """One episode: the planner plans on the nominal model theta_plan and its actions are executed in the real env
@@ -63,8 +69,11 @@ def run_episode(job: dict) -> dict:
         regret       against Q*(theta_plan, eps): the problem the planner is given (robust if eps > 0)
         regret_true  against Q*(theta_exec, 0):   how good the action really is in the env it is executed in
     """
-    seeds = np.random.SeedSequence([job["seed"], job["episode"], RUN_TAG]).spawn(3)
-    env_seed, plan_seed, planner_seed = (int(s.generate_state(1)[0]) for s in seeds)
+    # Keep the random streams independent and reproducible across worker counts.
+    sequence = np.random.SeedSequence([job["seed"], job["episode"], RUN_TAG])
+    env_seed, plan_seed, planner_seed = (
+        int(stream.generate_state(1)[0]) for stream in sequence.spawn(3)
+    )
     config = job["config"]
     q_target = tune.TRUTH[job["theta_plan"], tune.group_of(config)]
     q_true = tune.TRUTH[job["theta_exec"], 0.0]
@@ -74,23 +83,26 @@ def run_episode(job: dict) -> dict:
     planner = make_planner(job["algo"], plan_env, **config, seed=planner_seed)
     real_env.reset(seed=env_seed)
 
-    reward, disc_reward, discount, steps = 0.0, 0.0, 1.0, 0
+    reward = 0.0
+    disc_reward = 0.0
+    discount = 1.0
+    steps = 0
     regrets, regrets_true = [], []
     start = time.time()
-    done = False
-    while not done:
+    while True:
         state = real_env.s
         set_state(plan_env, state, real_env.t)   # the planning model starts from the real state
         action = planner.plan(plan_env)
         regrets.append(regret(q_target, state, action))
         regrets_true.append(regret(q_true, state, action))
 
-        _, r, terminated, truncated, _ = real_env.step(action)
-        reward += r
-        disc_reward += discount * r
+        _, step_reward, terminated, truncated, _ = real_env.step(action)
+        reward += step_reward
+        disc_reward += discount * step_reward
         discount *= config["gamma"]
         steps += 1
-        done = terminated or truncated
+        if terminated or truncated:
+            break
     elapsed = time.time() - start
 
     return {
@@ -113,10 +125,21 @@ def run_episode(job: dict) -> dict:
 
 def run_all(env: str, algo: str, configs: list[dict], workers: int, truth: dict,
             seeds: list[int] = SEEDS) -> pd.DataFrame:
-    jobs = [{"env": env, "algo": algo, "config_id": c["config_id"], "config": c["params"],
-             "theta_plan": theta_plan, "theta_exec": theta_exec, "seed": seed, "episode": episode}
-            for c in configs for theta_plan in PLAN_THETAS[env] for theta_exec in EXEC_THETAS[env]
-            for seed in seeds for episode in range(EPISODES)]
+    """Run every episode in parallel, then restore a deterministic row order."""
+    combinations = product(configs, PLAN_THETAS[env], EXEC_THETAS[env], seeds, range(EPISODES))
+    jobs = [
+        {
+            "env": env,
+            "algo": algo,
+            "config_id": config["config_id"],
+            "config": config["params"],
+            "theta_plan": theta_plan,
+            "theta_exec": theta_exec,
+            "seed": seed,
+            "episode": episode,
+        }
+        for config, theta_plan, theta_exec, seed, episode in combinations
+    ]
     print(f"{len(configs)} configs x {len(PLAN_THETAS[env])} theta_plan x {len(EXEC_THETAS[env])} theta_exec "
           f"x {len(seeds)} seeds x {EPISODES} episodes = {len(jobs)} episodes", flush=True)
 
@@ -135,14 +158,18 @@ def run_all(env: str, algo: str, configs: list[dict], workers: int, truth: dict,
 
 def summarize(episodes: pd.DataFrame) -> pd.DataFrame:
     """One row per (config, theta_plan, theta_exec). Means over episodes, standard errors over per-seed means."""
-    per_seed = episodes.groupby([*KEYS, "seed"])[["success", "reward", "disc_reward", "regret_true"]].mean()
+    # Episodes sharing a seed contribute one observation to the standard error.
+    metrics = ["success", "reward", "disc_reward", "regret_true"]
+    per_seed = episodes.groupby([*KEYS, "seed"])[metrics].mean()
     errors = per_seed.groupby(KEYS).sem().fillna(0.0).add_suffix("_se")
-    means = episodes.groupby(KEYS).agg(
+    by_config = episodes.groupby(KEYS)
+    means = by_config.agg(
         success_rate=("success", "mean"), mean_reward=("reward", "mean"), mean_disc_reward=("disc_reward", "mean"),
         mean_regret_true=("regret_true", "mean"), mean_regret=("regret", "mean"), opt_rate=("opt_rate", "mean"),
         mean_steps=("steps", "mean"), time_per_search=("time_per_search", "mean"),
         n_seeds=("seed", "nunique"), n_episodes=("success", "size"))
-    params = episodes.groupby(KEYS)[[n for n in PARAM_NAMES if n in episodes.columns]].first()
+    param_columns = [name for name in PARAM_NAMES if name in episodes.columns]
+    params = by_config[param_columns].first()
     return params.join(means).join(errors).reset_index()
 
 
@@ -155,7 +182,7 @@ def save_tables(out_dir, episodes, summary):
         os.replace(temporary, target)
 
 
-def main() -> None:
+def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--env", required=True, choices=sorted(tune.ENVS))
     parser.add_argument("--algo", required=True, choices=sorted(tune.PLANNERS))
@@ -173,6 +200,11 @@ def main() -> None:
         parser.error("--seeds must be positive")
     if args.tune_sims is not None and args.tune_sims < 1:
         parser.error("--tune-sims must be positive")
+    return args
+
+
+def main() -> None:
+    args = _parse_args()
     tune.apply_theta_args(args)
 
     tuning_budget = args.tune_sims if args.tune_sims is not None else args.sims

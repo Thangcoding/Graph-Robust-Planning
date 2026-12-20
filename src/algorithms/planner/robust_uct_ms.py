@@ -68,23 +68,35 @@ class _ModelSharingRobustUCT(BasePlanner):
             action.next[child] += 1      # local T(s, a, s')
 
             # shared model of (s, a)
-            model = self.model.setdefault(self.lookup_key_model(node, a), {"N": 0, "next": {}, "R": []})
+            key = self.lookup_key_model(node, a)
+            model = self.model.get(key)
+            if model is None:
+                model = self.model[key] = {"N": 0, "next": {}, "R": [], "all_zero": True}
             model["N"] += 1
-            model["next"][child.state] = model["next"].get(child.state, 0) + 1
-            model["R"].append(reward)
+            transitions = model["next"]
+            transitions[child.state] = transitions.get(child.state, 0) + 1
+            rewards = model["R"]
+            rewards.append(reward)
+            # An all-zero history has zero robust reward. Keep the original
+            # summation order otherwise: roundoff can break tied UCT scores.
+            if reward != 0:
+                model["all_zero"] = False
+            if model["all_zero"] and self.config.uncertainty_type == "tv":
+                robust_reward = 0.0
+            else:
+                robust_reward = compute_robust_reward(
+                    rewards, self.config.uncertainty_budget, self.config.uncertainty_type
+                )
 
-            # robust reward from the shared reward samples
-            robust_reward = compute_robust_reward(model["R"],
-                                                  self.config.uncertainty_budget,
-                                                  self.config.uncertainty_type)
-
-            # robust value: shared P(s'|s,a) restricted to the children of this node, renormalised
-            # (skip children registered by get_or_create but not backed up yet)
-            local = [next_node for next_node, count in action.next.items() if count > 0]
-            counts = np.array([model["next"][next_node.state] for next_node in local], dtype=float)
-            probs = list(counts / counts.sum())
-            v_values = [next_node.V for next_node in local]
-
+            # Normalize shared counts over the children visited at this depth.
+            counts = []
+            v_values = []
+            for next_node, count in action.next.items():
+                if count > 0:
+                    counts.append(transitions[next_node.state])
+                    v_values.append(next_node.V)
+            total = sum(counts)
+            probs = [count / total for count in counts]
             robust_value = compute_robust_value(v_values,
                                                 probs,
                                                 self.config.uncertainty_type,
@@ -96,13 +108,21 @@ class _ModelSharingRobustUCT(BasePlanner):
             #------------ V-value backup ------------
             node.T += 1
             tried = [act for act in node.actions.values() if act.T > 0]
-            list_Q = np.array([act.Q for act in tried])
-            weight = np.array([act.T for act in tried]) / sum(act.T for act in tried)
-
-            if np.isinf(self.config.p):   # p -> inf: the power mean becomes the max
-                node.V = float(np.max(list_Q))
+            p = self.config.p
+            if math.isinf(p):
+                node.V = max(act.Q for act in tried)
+            elif p == 1 and len(tried) < 8:
+                # Larger reductions can use pairwise summation in NumPy.
+                total = sum(act.T for act in tried)
+                value = 0.0
+                for act in tried:
+                    value += act.T / total * act.Q
+                node.V = value
             else:
-                node.V = float(np.power(np.sum(weight * np.power(list_Q, self.config.p)), 1 / self.config.p))
+                list_Q = np.array([act.Q for act in tried])
+                visits = np.array([act.T for act in tried])
+                weight = visits / visits.sum()
+                node.V = float(np.power(np.sum(weight * np.power(list_Q, p)), 1 / p))
 
     def simulation(self, env : gym.Env) -> None:
         node = self.root
